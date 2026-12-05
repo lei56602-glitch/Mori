@@ -778,14 +778,15 @@ downloadBtn.addEventListener("click", async () => {
     showToast("No usable link was selected. Paste one platform link and try again.");
     return;
   }
-  const normalized = share?.url || selectedUrl;
+  const shareMatchesSelected = share && cleanUrl(share.url) === cleanUrl(selectedUrl);
+  const normalized = shareMatchesSelected ? share.url : selectedUrl;
   const url = normalized;
   if (normalized !== rawUrl) {
     urlInput.value = url;
     urlInput.dispatchEvent(new Event("input"));
   }
 
-  if (share && share.url === normalized) {
+  if (shareMatchesSelected) {
     const code = share.password
       ? t("toast-share-code", { code: share.password })
       : "";
