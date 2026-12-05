@@ -474,8 +474,9 @@ public class ShareActivity extends AppCompatActivity {
                         return;
                     }
 
-                    // Resolve custom target directory across storage (e.g. Movies/Mori, Music/Mori, Download/Mori, or custom)
-                    boolean hasAllFiles = true;
+                    // Keep quick-share downloads in this app instance's private files directory.
+                    // Android scopes this directory to the current user/profile.
+                    boolean hasAllFiles = false;
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                         hasAllFiles = Environment.isExternalStorageManager();
                     }
