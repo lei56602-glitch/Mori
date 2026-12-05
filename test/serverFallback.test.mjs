@@ -26,15 +26,17 @@ assert.equal(success.status, true);
 assert.deepEqual(calls, ["source:primary", "scrape:primary"]);
 
 const fallbackCalls = [];
+let activeSource = "";
 const fallback = await scrapeWithServerFallback(
-  async (source) => fallbackCalls.push(`source:${source}`),
+  async (source) => {
+    activeSource = source;
+    fallbackCalls.push(`source:${source}`);
+  },
   async () => {
-    if (fallbackCalls.length === 2) {
-      fallbackCalls.push("scrape:primary");
-      return { status: false, message: "Network timeout" };
-    }
-    fallbackCalls.push("scrape:backup");
-    return { status: true, result: { downloads: [] } };
+    fallbackCalls.push(`scrape:${activeSource}`);
+    return activeSource === "primary"
+      ? { status: false, message: "Network timeout" }
+      : { status: true, result: { downloads: [] } };
   },
   "https://example.com/video",
   "primary",
