@@ -254,6 +254,18 @@ class DownloadBubbleManager {
     }
 
     this.updateOverallProgress();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("mori_download_bubble_progress", {
+        detail: {
+          id,
+          title: dl.title,
+          type: dl.type,
+          percent: dl.progress,
+          statusText: statusText || dl.status,
+          badgeText: customPct,
+        },
+      }));
+    }
   }
 
   completeDownload(id, message = null) {
