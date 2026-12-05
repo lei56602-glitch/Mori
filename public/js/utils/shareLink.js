@@ -55,9 +55,30 @@ function existingPassword(urlObject) {
  * @param {string} text
  * @returns {{platform: string, shareId: string, password: string, url: string} | null}
  */
-export function parseShareText(text) {
+function selectedHttpUrl(text, preferredUrl) {
+  if (!preferredUrl) return firstHttpUrl(text);
+  let target;
+  try {
+    target = new URL(preferredUrl).href;
+  } catch {
+    return "";
+  }
+  for (const match of text.matchAll(/https?:\\/\\/[^\\s]+/gi)) {
+    const candidate = match[0].replace(TRAILING_PUNCT, "");
+    try {
+      if (new URL(candidate).href === target) return candidate;
+    } catch {}
+  }
+  return "";
+}
+
+/**
+ * Recognize a Chinese cloud-drive share caption.
+ * When preferredUrl is supplied, only that selected URL is considered.
+ */
+export function parseShareText(text, preferredUrl = "") {
   if (!text || typeof text !== "string") return null;
-  const rawUrl = firstHttpUrl(text);
+  const rawUrl = selectedHttpUrl(text, preferredUrl);
   if (!rawUrl) return null;
 
   let parsed;
