@@ -494,7 +494,7 @@ public class ShareActivity extends AppCompatActivity {
                         if (folder != null && folder.trim().toLowerCase().startsWith("download/")) {
                             sub = folder.trim().substring(9).trim();
                         }
-                        targetDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), sub.isEmpty() ? "Mori" : sub);
+                        targetDir = new File(getFilesDir(), "MoriShare/" + (sub.isEmpty() ? "Mori" : sub));
                     }
                     if (!targetDir.exists()) {
                         if (!targetDir.mkdirs()) {
