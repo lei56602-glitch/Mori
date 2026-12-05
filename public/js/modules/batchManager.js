@@ -27,6 +27,7 @@ import {
 import { t } from "../i18n/index.js";
 import { cleanUrl } from "../utils/index.js";
 import { firstHttpUrl, parseShareText } from "../utils/shareLink.js";
+import { scrapeWithServerFallback } from "./serverFallback.js";
 
 /**
  * Extracts and sanitizes valid HTTP/HTTPS URLs from raw batch text input.
@@ -110,7 +111,7 @@ export async function analyzeUrlSilent(url, preferServer = "auto") {
     };
   }
 
-  const isServer2 = preferServer === "server2";
+  // Batch analysis always uses primary first, then retryable-failure fallback.
 
   try {
     let data = null;
@@ -125,24 +126,13 @@ export async function analyzeUrlSilent(url, preferServer = "auto") {
       url.includes("vm.tiktok.com") ||
       url.includes("tt.site")
     ) {
-      setTikTokSource(isServer2 ? "tikdownloader" : "tiktokio");
-      data = await scrapeTikTok(url);
-      if (!data || !data.status) {
-        // Silent fallback
-        setTikTokSource(isServer2 ? "tiktokio" : "tikdownloader");
-        data = await scrapeTikTok(url);
-      }
+      data = await scrapeWithServerFallback(setTikTokSource, scrapeTikTok, url, "tiktokio", "tikdownloader");
     } else if (
       url.includes("instagram.com") ||
       url.includes("instagr.am") ||
       url.includes("ddinstagram.com")
     ) {
-      setInstagramSource(isServer2 ? "savevid" : "indown");
-      data = await scrapeInstagram(url);
-      if (!data || !data.status) {
-        setInstagramSource(isServer2 ? "indown" : "savevid");
-        data = await scrapeInstagram(url);
-      }
+      data = await scrapeWithServerFallback(setInstagramSource, scrapeInstagram, url, "indown", "savevid");
     } else if (
       url.includes("youtube.com") ||
       url.includes("youtu.be") ||
@@ -158,31 +148,16 @@ export async function analyzeUrlSilent(url, preferServer = "auto") {
           ? `https://www.youtube.com/watch?v=${videoMatch[1]}`
           : url;
 
-      setYouTubeSource(isServer2 ? "mobi" : "gg");
-      data = await scrapeYouTube(targetYouTubeUrl);
-      if (!data || !data.status) {
-        setYouTubeSource(isServer2 ? "gg" : "mobi");
-        data = await scrapeYouTube(targetYouTubeUrl);
-      }
+      data = await scrapeWithServerFallback(setYouTubeSource, scrapeYouTube, targetYouTubeUrl, "gg", "mobi");
     } else if (
       url.includes("twitter.com") ||
       /(?:^|[/.])x\.com(?:[/?#:]|$)/i.test(url) ||
       url.includes("fxtwitter.com") ||
       url.includes("vxtwitter.com")
     ) {
-      setTwitterSource(isServer2 ? "savetwt" : "tvd");
-      data = await scrapeTwitter(url);
-      if (!data || !data.status) {
-        setTwitterSource(isServer2 ? "tvd" : "savetwt");
-        data = await scrapeTwitter(url);
-      }
+      data = await scrapeWithServerFallback(setTwitterSource, scrapeTwitter, url, "tvd", "savetwt");
     } else if (url.includes("spotify.com")) {
-      setSpotifySource(isServer2 ? "soundloaders" : "spotidown");
-      data = await scrapeSpotify(url);
-      if (!data || !data.status) {
-        setSpotifySource(isServer2 ? "spotidown" : "soundloaders");
-        data = await scrapeSpotify(url);
-      }
+      data = await scrapeWithServerFallback(setSpotifySource, scrapeSpotify, url, "spotidown", "soundloaders");
     } else if (url.includes("pinterest.com") || url.includes("pin.it")) {
       data = await scrapePinterest(url);
     } else if (url.includes("music.apple.com")) {
