@@ -394,6 +394,7 @@ export default {
   "server-1": "Server 1 (Pangunahin)",
   "server-2": "Server 2 (Backup)",
   "server-ask": "Laging Magtanong",
+  "server-auto": "Awtomatiko · pangunahing server na may backup failover",
   "server-desc-instagram": "Server 1: InDown (Iba't ibang Kalidad MP4 / Larawan)\nServer 2: FastDL (Mabilis na MP4 / Story / Reel)",
   "server-desc-spotify": "Server 1: SpotiDown (Playlist at Single Track)\nServer 2: SoundLoaders (Playlist at Single Track)",
   "server-desc-tiktok": "Server 1: TikTokIO (HD Video · MP3 · Photo Slideshow)\nServer 2: TikDownloader (Full HD 1080p · MP3 · Photo Slideshow)",

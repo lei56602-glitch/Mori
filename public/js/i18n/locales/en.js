@@ -398,6 +398,7 @@ export default {
   "server-1": "Server 1 (Primary)",
   "server-2": "Server 2 (Backup)",
   "server-ask": "Always Ask",
+  "server-auto": "Automatic · Primary with backup failover",
   "server-desc-instagram": "Server 1: InDown (Multi Quality MP4 / Photos)\nServer 2: FastDL (Fast MP4 / Story / Reel)",
   "server-desc-spotify": "Server 1: SpotiDown (Playlist & Single Track)\nServer 2: SoundLoaders (Playlist & Single Track)",
   "server-desc-tiktok": "Server 1: TikTokIO (HD Video · MP3 · Photo Slideshow)\nServer 2: TikDownloader (Full HD 1080p · MP3 · Photo Slideshow)",

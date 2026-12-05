@@ -394,6 +394,7 @@ export default {
   "server-1": "الخادم 1 (الأساسي)",
   "server-2": "الخادم 2 (الاحتياطي)",
   "server-ask": "السؤال دائمًا",
+  "server-auto": "تلقائي · الأساسي مع التحويل إلى الاحتياطي عند التعطل",
   "server-desc-instagram": "الخادم 1: InDown (فيديو MP4 متعدد الجودات / صور)\nالخادم 2: FastDL (سريع MP4 / قصة / ريلز)",
   "server-desc-spotify": "الخادم 1: SpotiDown (قوائم التشغيل والمسارات)\nالخادم 2: SoundLoaders (قوائم التشغيل والمسارات)",
   "server-desc-tiktok": "الخادم 1: TikTokIO (فيديو HD · صوت MP3 · عرض شرائح الصور)\nالخادم 2: TikDownloader (فيديو 1080p Full HD · صوت MP3 · عرض شرائح الصور)",

@@ -55,6 +55,8 @@ const htmlContent = fs.readFileSync(
 );
 const waUrl = "https://whatsapp.com/channel/0029VbDXoqs6mYPSVp4UcT2A";
 
+assert.ok(htmlContent.includes('data-i18n="server-auto"'), "Server setting must show translated automatic failover text");
+
 // Check default dropdown display in HTML
 assert.ok(
   htmlContent.includes('id="textSizeText" data-i18n="text-small">Small</div>'),
@@ -125,6 +127,7 @@ const requiredKeys = [
   "label-community",
   "label-whatsapp-channel",
   "label-tools-autoclean",
+  "server-auto",
   "toast-tools-autoclean-on",
   "toast-tools-autoclean-off",
 ];
