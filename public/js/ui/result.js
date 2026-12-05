@@ -635,6 +635,27 @@ function updateInlineDownloadProgress(button, progress) {
 }
 
 const activeInlineDownloadButtons = new Set();
+let inlineDownloadCount = 0;
+let previousHideProgressSetting = null;
+
+async function startInlineNativeDownload(...args) {
+  if (inlineDownloadCount === 0) {
+    previousHideProgressSetting = localStorage.getItem("mori_hide_progress");
+    if (previousHideProgressSetting === "true") {
+      localStorage.setItem("mori_hide_progress", "false");
+    }
+  }
+  inlineDownloadCount++;
+  try {
+    return await startNativeDownload(...args);
+  } finally {
+    inlineDownloadCount = Math.max(0, inlineDownloadCount - 1);
+    if (inlineDownloadCount === 0 && previousHideProgressSetting === "true") {
+      localStorage.setItem("mori_hide_progress", "true");
+    }
+    if (inlineDownloadCount === 0) previousHideProgressSetting = null;
+  }
+}
 
 function observeInlineDownloadBadge(button) {
   const badge = button?.querySelector(".dl-badge");
@@ -1121,7 +1142,7 @@ export function renderResult(result, originalUrl) {
                   activeInlineDownloadButtons.add(targetBtn);
                   const progressObserver = observeInlineDownloadBadge(targetBtn);
                   try {
-                    dlResult = await startNativeDownload(
+                    dlResult = await startInlineNativeDownload(
                       item.url,
                       item.type,
                       trackTitle,
@@ -1339,7 +1360,7 @@ export function renderResult(result, originalUrl) {
         const progressObserver = observeInlineDownloadBadge(targetButton);
         let res;
         try {
-          res = await startNativeDownload(
+          res = await startInlineNativeDownload(
             dl.url,
             dl.type,
             itemTitle,
