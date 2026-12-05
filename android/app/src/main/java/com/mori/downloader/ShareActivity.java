@@ -545,7 +545,8 @@ public class ShareActivity extends AppCompatActivity {
                     // Explicitly set modified timestamp to NOW (today's date)
                     targetFile.setLastModified(System.currentTimeMillis());
 
-                    // MediaScanner scanFile trigger for Android Gallery indexing
+                    // Files are intentionally app-private in this build; do not expose them to the shared gallery.
+                    /* MediaScanner scanFile trigger for Android Gallery indexing */
                     final File saved = targetFile;
                     String savedName = saved.getName().toLowerCase();
                     String mimeType = null;
