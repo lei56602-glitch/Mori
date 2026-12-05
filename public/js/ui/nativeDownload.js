@@ -473,7 +473,9 @@ export async function startNativeDownload(
       fullPath = `${fullPath}/${platformFolder}`;
     }
 
-    const directoriesToTry = ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
+    // Privacy build: keep Android downloads inside this app installation's private data area.
+    // Android assigns a separate app data directory to each user/profile, unlike shared public storage.
+    const directoriesToTry = isAndroid ? ["DATA"] : ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
 
     if (Filesystem) {
       for (const dir of directoriesToTry) {
