@@ -84,8 +84,24 @@ assert.equal(
     title: "Other title",
     type: "Other type",
   }),
+  null,
+  "Unrelated background downloads must not update the active quality row",
+);
+assert.equal(
+  findInlineProgressTarget(new Set([firstButton]), {
+    title: "Video A",
+    type: "MP4 [MP4]",
+  }),
   firstButton,
-  "A single active download can safely receive its own progress events",
+  "Progress type normalization must match the native download event",
+);
+assert.equal(
+  findInlineProgressTarget(new Set([firstButton, { dataset: { ...firstButton.dataset } }]), {
+    title: "Video A",
+    type: "MP4",
+  }),
+  null,
+  "Indistinguishable concurrent downloads must not cross-update rows",
 );
 
 console.log("All progress calculation and routing tests passed!");

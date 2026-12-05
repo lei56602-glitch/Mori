@@ -2,19 +2,24 @@
  * Routes a download-bubble progress event to the matching quality row.
  * Multiple simultaneous downloads must never update an unrelated row.
  */
-export function findInlineProgressTarget(activeButtons, detail = {}) {
-  const active = [...activeButtons].filter(Boolean);
-  if (active.length === 0) return null;
-  if (active.length === 1) return active[0];
+function normalizeProgressType(value) {
+  return String(value || "")
+    .replace(/\\s*\\[(MP3|MP4|JPG|PNG|WEBP)\\]/gi, "")
+    .trim();
+}
 
+export function findInlineProgressTarget(activeButtons, detail = {}) {
   const eventTitle = String(detail.title || "");
-  const eventType = String(detail.type || "");
-  const matches = active.filter((button) => {
+  const eventType = normalizeProgressType(detail.type);
+  if (!eventTitle || !eventType) return null;
+
+  const matches = [...activeButtons].filter((button) => {
     const data = button?.dataset || {};
     return (
       data.moriProgressTitle === eventTitle &&
-      data.moriProgressType === eventType
+      normalizeProgressType(data.moriProgressType) === eventType
     );
   });
+  // Do not guess when concurrent downloads have indistinguishable metadata.
   return matches.length === 1 ? matches[0] : null;
 }
