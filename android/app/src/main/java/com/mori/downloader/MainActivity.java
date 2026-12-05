@@ -381,27 +381,48 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
-        public String saveBase64File(String base64Data, String folder, String fileName) {
+        public boolean saveBase64File(String base64Data, String folder, String fileName) {
             try {
-                if (base64Data == null || fileName == null || base64Data.isEmpty() || fileName.isEmpty()) return null;
+                if (base64Data == null || fileName == null || base64Data.isEmpty() || fileName.isEmpty()) return false;
                 byte[] bytes = Base64.decode(base64Data, Base64.NO_WRAP);
-
-                // Keep generated/tool files inside this app installation's private storage.
-                String safeFolder = folder == null ? "MoriTools" : folder.replace('\\', '/').replaceFirst("^/+", "");
-                safeFolder = safeFolder.replaceAll("\\.{2,}", "").replaceAll("^\\.+", "");
-                File dir = new File(getFilesDir(), "MoriTools/" + safeFolder);
-                if (!dir.exists() && !dir.mkdirs()) return null;
-
+                
+                File dir = null;
+                boolean hasAllFiles = hasAllFilesPermission();
+                if (hasAllFiles && folder != null && !folder.isEmpty()) {
+                    dir = new File(Environment.getExternalStorageDirectory(), folder.replaceFirst("^/+", ""));
+                }
+                
+                if (dir == null || !dir.exists()) {
+                    File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                    String sub = "Mori";
+                    if (folder != null && !folder.isEmpty()) {
+                        String clean = folder.replaceFirst("^/+", "");
+                        if (clean.toLowerCase().startsWith("download/")) {
+                            sub = clean.substring(9).replaceFirst("^/+", "");
+                        } else if (clean.equalsIgnoreCase("download")) {
+                            sub = "Mori";
+                        } else {
+                            sub = "Mori/" + clean;
+                        }
+                    }
+                    dir = new File(downloadsDir, sub);
+                }
+                
+                if (!dir.exists()) {
+                    dir.mkdirs();
+                }
+                
                 File targetFile = new File(dir, fileName);
                 try (FileOutputStream fos = new FileOutputStream(targetFile)) {
                     fos.write(bytes);
                     fos.flush();
                 }
-                Log.i("MoriMain", "Private tool file saved: " + targetFile.getAbsolutePath());
-                return targetFile.getAbsolutePath();
+                
+                MediaScannerConnection.scanFile(MainActivity.this, new String[]{targetFile.getAbsolutePath()}, null, null);
+                return true;
             } catch (Exception e) {
                 Log.e("MoriMain", "saveBase64File error: " + e.getMessage());
-                return null;
+                return false;
             }
         }
 
