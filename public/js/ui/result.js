@@ -641,7 +641,7 @@ function observeInlineDownloadBadge(button) {
   if (!badge || typeof MutationObserver === "undefined") return null;
   const observer = new MutationObserver(() => {
     const value = badge.textContent.trim();
-    const match = value.match(/(\\d+(?:\\.\\d+)?)%/);
+    const match = value.match(/(\d+(?:\.\d+)?)%/);
     if (match) {
       updateInlineDownloadProgress(button, {
         percent: Number(match[1]),
@@ -1351,6 +1351,12 @@ export function renderResult(result, originalUrl) {
         } finally {
           activeInlineDownloadButtons.delete(targetButton);
           progressObserver?.disconnect();
+        }
+        if (res && !res.success) {
+          updateInlineDownloadProgress(targetButton, {
+            percent: Number.parseFloat(targetButton.querySelector(".dl-inline-progress-percent")?.textContent) || 0,
+            statusText: res.error || "Download failed",
+          });
         }
         if (res && res.success && failedIndices.includes(index)) {
           failedIndices = failedIndices.filter((idx) => idx !== index);
