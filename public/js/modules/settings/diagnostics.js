@@ -130,7 +130,7 @@ export function refreshDiagnostics() {
     histEl.textContent = `${historyCount} · ${kb} KB`;
   }
   if (cfgEl) {
-    const srv = localStorage.getItem("mori_prefer_server") || "auto";
+    const srv = "automatic (primary → backup)";
     const doh = localStorage.getItem("mori_doh") || "off";
     const timeout = localStorage.getItem("mori_request_timeout") || "30";
     cfgEl.textContent = `${srv} · DoH ${doh} · ${timeout}s`;
@@ -222,7 +222,7 @@ export function initDiagnostics() {
       connection: navigator.connection?.effectiveType || null,
       language: localStorage.getItem("mori_lang") || "en",
       theme: localStorage.getItem("mori_theme") || "light",
-      preferServer: localStorage.getItem("mori_prefer_server") || "auto",
+      serverSelection: "automatic (primary → backup)",
       doh: localStorage.getItem("mori_doh") || "off",
       timeout: localStorage.getItem("mori_request_timeout") || "30",
       historyCount,
