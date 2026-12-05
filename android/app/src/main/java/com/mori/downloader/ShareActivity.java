@@ -567,7 +567,7 @@ public class ShareActivity extends AppCompatActivity {
                     }
 
                     final String finalMime = mimeType;
-                    android.media.MediaScannerConnection.scanFile(
+                    /* android.media.MediaScannerConnection.scanFile(
                             getApplicationContext(),
                             new String[]{saved.getAbsolutePath()},
                             finalMime != null ? new String[]{finalMime} : null,
