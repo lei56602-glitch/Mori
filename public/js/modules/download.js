@@ -871,6 +871,7 @@ downloadBtn.addEventListener("click", async () => {
       );
     } else if (
       url.includes("twitter.com") ||
+      url.includes("t.co/") ||
       /(?:^|[/.])x\.com(?:[/?#:]|$)/i.test(url) ||
       url.includes("fixupx.com") ||
       url.includes("fxtwitter.com") ||
