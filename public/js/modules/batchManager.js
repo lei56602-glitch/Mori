@@ -151,6 +151,7 @@ export async function analyzeUrlSilent(url) {
       data = await scrapeWithServerFallback(setYouTubeSource, scrapeYouTube, targetYouTubeUrl, "gg", "mobi");
     } else if (
       url.includes("twitter.com") ||
+      url.includes("t.co/") ||
       /(?:^|[/.])x\.com(?:[/?#:]|$)/i.test(url) ||
       url.includes("fxtwitter.com") ||
       url.includes("vxtwitter.com")
