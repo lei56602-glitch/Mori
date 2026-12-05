@@ -482,7 +482,7 @@ public class ShareActivity extends AppCompatActivity {
                     }
 
                     File targetDir;
-                    if (hasAllFiles && folder != null && !folder.trim().isEmpty()) {
+                    if (false && hasAllFiles && folder != null && !folder.trim().isEmpty()) {
                         String trimmed = folder.trim();
                         if (trimmed.startsWith("/")) {
                             targetDir = new File(trimmed);
