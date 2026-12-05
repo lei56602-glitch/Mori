@@ -621,6 +621,31 @@ export function updateSliderUI() {
     slideNextBtn.disabled = currentSlideIndex === sliderItems.length - 1;
 }
 
+function updateInlineDownloadProgress(button, progress) {
+  const panel = button?.querySelector(".dl-inline-progress");
+  if (!panel) return;
+  panel.classList.remove("hidden");
+  const percent = Math.max(0, Math.min(100, Number(progress?.percent) || 0));
+  const fill = panel.querySelector(".dl-inline-progress-fill");
+  const percentEl = panel.querySelector(".dl-inline-progress-percent");
+  const statusEl = panel.querySelector(".dl-inline-progress-status");
+  if (fill) fill.style.width = `${percent}%`;
+  if (percentEl) percentEl.textContent = `${Math.round(percent)}%`;
+  if (statusEl) statusEl.textContent = progress?.statusText || progress?.badgeText || "Downloading...";
+}
+
+const inlineProgressMarkup = `
+  <div class="dl-inline-progress hidden" style="width:100%;margin-top:8px;">
+    <div class="dl-inline-progress-track" style="height:4px;border-radius:4px;overflow:hidden;background:var(--border-color,rgba(128,128,128,.25));">
+      <div class="dl-inline-progress-fill" style="height:100%;width:0%;background:var(--accent-color,var(--primary,#4f8cff));transition:width .2s ease;"></div>
+    </div>
+    <div class="dl-inline-progress-meta" style="display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:11px;opacity:.75;">
+      <span class="dl-inline-progress-percent">0%</span>
+      <span class="dl-inline-progress-status" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Waiting</span>
+    </div>
+  </div>
+`;
+
 export function renderResult(result, originalUrl) {
   setSlideData(result.downloads);
   setCurrentSlideIndex(0);
@@ -1067,7 +1092,11 @@ export function renderResult(result, originalUrl) {
                     targetBtn,
                     result.sourceUrl || originalUrl,
                     false, // don't reset cancel flag between tracks
-                    { headers: item.headers },
+                    {
+                      headers: item.headers,
+                      inlineProgress: true,
+                      onProgress: (progress) => updateInlineDownloadProgress(targetBtn, progress),
+                    },
                   );
                 } catch (err) {
                   console.error("Download track error:", err);
@@ -1256,10 +1285,10 @@ export function renderResult(result, originalUrl) {
 
       if (isTrackItem) {
         btn.classList.add("dl-track-item");
-        btn.innerHTML = `<span class="track-title">${escapeHtml(cleanType)}</span><div class="dl-badge">${translations[currentLang]["label-download"]}</div>`;
+        btn.innerHTML = `<span class="track-title">${escapeHtml(cleanType)}</span><div class="dl-badge">${translations[currentLang]["label-download"]}</div>${inlineProgressMarkup}`;
       } else {
         const label = dl.quality ? `${cleanType} - ${dl.quality}` : cleanType;
-        btn.innerHTML = `<div>${translations[currentLang]["label-download"]} ${index + 1}</div><span>${escapeHtml(label)}</span>`;
+        btn.innerHTML = `<div>${translations[currentLang]["label-download"]} ${index + 1}</div><span>${escapeHtml(label)}</span><div class="dl-badge">${translations[currentLang]["label-download"]}</div>${inlineProgressMarkup}`;
       }
 
       btn.addEventListener("click", async (e) => {
@@ -1276,7 +1305,11 @@ export function renderResult(result, originalUrl) {
           e.currentTarget,
           result.sourceUrl || originalUrl,
           true,
-          { headers: dl.headers },
+          {
+            headers: dl.headers,
+            inlineProgress: true,
+            onProgress: (progress) => updateInlineDownloadProgress(e.currentTarget, progress),
+          },
         );
         if (res && res.success && failedIndices.includes(index)) {
           failedIndices = failedIndices.filter((idx) => idx !== index);
