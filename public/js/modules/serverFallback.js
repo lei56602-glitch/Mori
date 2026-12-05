@@ -7,15 +7,17 @@ export function isRetryableScrapeFailure(resultOrError) {
     resultOrError?.status ??
     0
   );
-  if ([408, 425, 429].includes(status) || status >= 500) return true;
-  if (status === 401 || status === 403) return false;
-
   const message = String(
     resultOrError?.message || resultOrError?.error || resultOrError || ""
   ).toLowerCase();
 
   if (/invalid (url|link)|not supported|private|deleted|not found|no (video|media|download|playable)|must be a valid|login required|age restricted|requires? (an? )?login/.test(message)) {
     return false;
+  }
+  if ([408, 425, 429].includes(status) || status >= 500) return true;
+  if (status === 401) return false;
+  if (status === 403) {
+    return /forbidden|access denied|blocked|cloudflare|captcha|temporarily/.test(message);
   }
 
   return /network|timeout|timed out|aborterror|connection (?:reset|refused|lost|closed)|fetch failed|failed to fetch|request failed|server error|bad gateway|gateway timeout|service unavailable|temporarily unavailable|econnreset|econnrefused|enotfound|socket hang up/.test(message);
