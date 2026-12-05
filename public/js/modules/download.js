@@ -18,6 +18,7 @@ import { cancelCurrentDownload } from "../ui/nativeDownload.js";
 import { showConfirm, hideConfirm } from "./modals.js";
 import { saveToHistory, safeSetHistory } from "./history.js";
 import { extractBatchUrls, analyzeUrlSilent } from "./batchManager.js";
+import { scrapeWithServerFallback } from "./serverFallback.js";
 import {
   setTikTokSource,
   scrapeTikTok,
@@ -117,43 +118,40 @@ async function enforceNetworkGuards() {
   return true;
 }
 
-function shouldRetryWithBackup(result) {
-  const status = Number(result?.statusCode || 0);
-  if ([401, 403, 408, 425, 429].includes(status) || status >= 500) return true;
-
-  const message = String(result?.message || "").toLowerCase();
-  if (
-    /invalid (url|link)|not supported|private|deleted|not found|no (video|media|download|playable)|must be a valid|login required|age restricted/.test(message)
-  ) {
-    return false;
-  }
-
-  return /network|timeout|timed out|connection|fetch failed|request failed|blocked|rate.?limit|server error|html error page|invalid response format|temporarily unavailable/.test(message);
-}
-
-async function scrapeWithServerFallback(setSource, scrape, url, primary, backup) {
-  let firstResult = null;
-  try {
-    await setSource(primary);
-    firstResult = await scrape(url);
-    if (firstResult?.status || !shouldRetryWithBackup(firstResult)) {
-      return firstResult;
+async function chooseInputUrl(rawText) {
+  const candidates = [];
+  const urlRegex = /https?:\\/\\/[^\\s<>"']+/gi;
+  for (const match of rawText.matchAll(urlRegex)) {
+    let candidate = match[0].replace(/[。，,；;）】、！？…」』)\\]}>]+$/u, "");
+    try {
+      const parsed = new URL(candidate);
+      if (!/^https?:$/.test(parsed.protocol)) continue;
+      candidate = parsed.href;
+    } catch {
+      continue;
     }
-  } catch (error) {
-    firstResult = { status: false, message: error?.message || "Primary server failed." };
+    if (!candidates.includes(candidate)) candidates.push(candidate);
   }
 
-  try {
-    await setSource(backup);
-    const backupResult = await scrape(url);
-    if (backupResult?.status) return backupResult;
-    return backupResult || firstResult || { status: false, message: "All servers failed." };
-  } catch (error) {
-    return {
-      status: false,
-      message: error?.message || firstResult?.message || "All servers failed.",
-    };
+  if (candidates.length === 0) {
+    const single = normalizeLooseUrl(rawText);
+    return single || null;
   }
+  if (candidates.length === 1) return candidates[0];
+
+  for (let index = 0; index < candidates.length; index++) {
+    const candidate = candidates[index];
+    const accepted = await new Promise((resolve) => {
+      showConfirm(
+        "Multiple links found",
+        `Use link ${index + 1} of ${candidates.length}?\\n${candidate}`,
+        () => resolve(true),
+        () => resolve(false),
+      );
+    });
+    if (accepted) return candidate;
+  }
+  return null;
 }
 
 downloadBtn.addEventListener("click", async () => {
@@ -775,14 +773,19 @@ downloadBtn.addEventListener("click", async () => {
   if (!rawUrl) return;
 
   const share = parseShareText(rawUrl);
-  const normalized = share?.url || normalizeLooseUrl(rawUrl);
-  const url = normalized || rawUrl;
-  if (normalized && normalized !== rawUrl) {
+  const selectedUrl = await chooseInputUrl(rawUrl);
+  if (!selectedUrl) {
+    showToast("No usable link was selected. Paste one platform link and try again.");
+    return;
+  }
+  const normalized = share?.url || selectedUrl;
+  const url = normalized;
+  if (normalized !== rawUrl) {
     urlInput.value = url;
     urlInput.dispatchEvent(new Event("input"));
   }
 
-  if (share) {
+  if (share && share.url === normalized) {
     const code = share.password
       ? t("toast-share-code", { code: share.password })
       : "";
