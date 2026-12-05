@@ -474,33 +474,17 @@ public class ShareActivity extends AppCompatActivity {
                         return;
                     }
 
-                    // Keep quick-share downloads in this app instance's private files directory.
-                    // Android scopes this directory to the current user/profile.
-                    boolean hasAllFiles = false;
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        hasAllFiles = Environment.isExternalStorageManager();
+                    // Privacy build: quick-share files stay inside this installation's private data area.
+                    String sub = "Mori";
+                    if (folder != null && !folder.trim().isEmpty()) {
+                        String requested = folder.trim().replace('\\', '/');
+                        int downloadIndex = requested.toLowerCase().indexOf("download/");
+                        if (downloadIndex >= 0) sub = requested.substring(downloadIndex + 9);
+                        else sub = requested.replaceFirst("^/+", "");
                     }
-
-                    File targetDir;
-                    if (false && hasAllFiles && folder != null && !folder.trim().isEmpty()) {
-                        String trimmed = folder.trim();
-                        if (trimmed.startsWith("/")) {
-                            targetDir = new File(trimmed);
-                        } else {
-                            targetDir = new File(Environment.getExternalStorageDirectory(), trimmed);
-                        }
-                    } else {
-                        String sub = "Mori";
-                        if (folder != null && folder.trim().toLowerCase().startsWith("download/")) {
-                            sub = folder.trim().substring(9).trim();
-                        }
-                        targetDir = new File(getFilesDir(), "MoriShare/" + (sub.isEmpty() ? "Mori" : sub));
-                    }
-                    if (!targetDir.exists()) {
-                        if (!targetDir.mkdirs()) {
-                            targetDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Mori");
-                            targetDir.mkdirs();
-                        }
+                    File targetDir = new File(getFilesDir(), "MoriShare/" + sub);
+                    if (!targetDir.exists() && !targetDir.mkdirs()) {
+                        throw new java.io.IOException("Unable to create private download directory");
                     }
 
                     String sanitizedName = sanitize(filename);
@@ -545,59 +529,7 @@ public class ShareActivity extends AppCompatActivity {
                     // Explicitly set modified timestamp to NOW (today's date)
                     targetFile.setLastModified(System.currentTimeMillis());
 
-                    // Files are intentionally app-private in this build; do not expose them to the shared gallery.
-                    /* MediaScanner scanFile trigger for Android Gallery indexing */
-                    final File saved = targetFile;
-                    String savedName = saved.getName().toLowerCase();
-                    String mimeType = null;
-                    int dotIdx = savedName.lastIndexOf('.');
-                    if (dotIdx >= 0 && dotIdx < savedName.length() - 1) {
-                        String ext = savedName.substring(dotIdx + 1);
-                        mimeType = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
-                    }
-
-                    if (mimeType == null) {
-                        if (savedName.endsWith(".mp3") || savedName.endsWith(".m4a") || savedName.endsWith(".flac") || savedName.endsWith(".aac") || savedName.endsWith(".wav")) {
-                            mimeType = "audio/*";
-                        } else if (savedName.endsWith(".jpg") || savedName.endsWith(".jpeg") || savedName.endsWith(".png") || savedName.endsWith(".webp") || savedName.endsWith(".gif")) {
-                            mimeType = "image/*";
-                        } else if (savedName.endsWith(".mp4") || savedName.endsWith(".mov") || savedName.endsWith(".webm") || savedName.endsWith(".mkv")) {
-                            mimeType = "video/*";
-                        }
-                    }
-
-                    final String finalMime = mimeType;
-                    /* android.media.MediaScannerConnection.scanFile(
-                            getApplicationContext(),
-                            new String[]{saved.getAbsolutePath()},
-                            finalMime != null ? new String[]{finalMime} : null,
-                            (path, uri) -> {
-                                Log.d(TAG, "MediaScanner indexed: " + path + " -> " + uri);
-                                if (uri != null) {
-                                    try {
-                                        ContentValues values = new ContentValues();
-                                        long nowSec = System.currentTimeMillis() / 1000;
-                                        long nowMs = System.currentTimeMillis();
-                                        values.put(MediaStore.MediaColumns.DATE_MODIFIED, nowSec);
-                                        values.put(MediaStore.MediaColumns.DATE_ADDED, nowSec);
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                                            values.put(MediaStore.MediaColumns.DATE_TAKEN, nowMs);
-                                        }
-                                        values.put(MediaStore.Video.VideoColumns.DATE_TAKEN, nowMs);
-                                        values.put(MediaStore.Images.ImageColumns.DATE_TAKEN, nowMs);
-                                        getContentResolver().update(uri, values, null, null);
-                                    } catch (Exception e) {
-                                        Log.e(TAG, "Failed to update MediaStore timestamp: " + e.getMessage());
-                                    }
-                                }
-                            });
-
-                    // Broadcast intent fallback for older gallery apps
-                    try {
-                        Intent mediaScanIntent = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE);
-                        mediaScanIntent.setData(Uri.fromFile(saved));
-                        sendBroadcast(mediaScanIntent);
-                    } catch (Exception ignored) {}
+                    // Intentionally do not scan app-private files into the shared media gallery.
 
                     // Native SharedPreferences update for background history persistence
                     try {
@@ -665,7 +597,6 @@ public class ShareActivity extends AppCompatActivity {
                         Log.e(TAG, "Native update pending history error: " + e.getMessage());
                     }
 
-                    */
                     mainHandler.post(() -> {
                         showDownloadCompleteNotification(title);
                         if (webView != null) {
