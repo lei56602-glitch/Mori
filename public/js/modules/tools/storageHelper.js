@@ -54,12 +54,13 @@ export async function saveBlobToMori(blob, fileName, folder = "Download/Mori", m
   // 2. Android Native Bridge Direct File Save (Highest Reliability)
   if (typeof window !== "undefined" && window.MoriMainBridge?.saveBase64File) {
     try {
-      const privatePath = window.MoriMainBridge.saveBase64File(base64Data, folder, fileName);
-      if (typeof privatePath === "string" && privatePath.length > 0) {
+      const ok = window.MoriMainBridge.saveBase64File(base64Data, folder, fileName);
+      if (ok) {
         triggerHaptic("success");
         showToast(t("toast-saved-file", { name: fileName }));
-        notifyFileSaved(privatePath, privatePath);
-        return { success: true, path: privatePath, uri: privatePath };
+        const fullSavedPath = `${folder}/${fileName}`;
+        notifyFileSaved(fullSavedPath, fullSavedPath);
+        return { success: true, path: fullSavedPath, uri: fullSavedPath };
       }
     } catch (bridgeErr) {
       console.warn("MoriMainBridge.saveBase64File failed:", bridgeErr);
@@ -68,8 +69,7 @@ export async function saveBlobToMori(blob, fileName, folder = "Download/Mori", m
 
   // 3. Capacitor Filesystem Plugin (iOS / Android fallback)
   if (typeof window !== "undefined" && window.Capacitor?.isNativePlatform?.() && Filesystem) {
-    const isAndroid = window.Capacitor?.getPlatform?.() === "android";
-    const directories = isAndroid ? ["DATA"] : ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
+    const directories = ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
     const foldersToTry = [folder, "Download/Mori", "Documents/Mori"];
 
     for (const targetFolder of foldersToTry) {
@@ -91,7 +91,7 @@ export async function saveBlobToMori(blob, fileName, folder = "Download/Mori", m
           const fullSavedPath = `${targetFolder}/${fileName}`;
           const shouldSaveToPhotos =
             localStorage.getItem("mori_save_to_photos") !== "false";
-          if (shouldSaveToPhotos && dir !== "DATA") {
+          if (shouldSaveToPhotos) {
             if (window.MoriMainBridge?.saveToCameraRoll) {
               window.MoriMainBridge.saveToCameraRoll(fullSavedPath);
             } else if (window.MoriMainBridge?.scanMediaFile) {
