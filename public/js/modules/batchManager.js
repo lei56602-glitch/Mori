@@ -79,10 +79,9 @@ export function extractBatchUrls(rawText) {
 }
 
 /**
- * Analyzes a single URL silently using preset server preference and silent retry fallback.
+ * Analyzes a single URL silently using automatic primary-first parsing and retryable fallback.
  * Bypasses all interactive modal prompts.
  * @param {string} url
- * @param {string} preferServer - "server1", "server2", or "auto"
  * @returns {Promise<Object>} Scraper result
  */
 export async function analyzeUrlSilent(url) {

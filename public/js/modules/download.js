@@ -875,7 +875,9 @@ downloadBtn.addEventListener("click", async () => {
       /(?:^|[/.])x\.com(?:[/?#:]|$)/i.test(url) ||
       url.includes("fixupx.com") ||
       url.includes("fxtwitter.com") ||
-      url.includes("vxtwitter.com")
+      url.includes("vxtwitter.com") ||
+      url.includes("nitter.net") ||
+      url.includes("nitter.com")
     ) {
       data = await scrapeWithServerFallback(
         setTwitterSource, scrapeTwitter, url, "tvd", "savetwt"
