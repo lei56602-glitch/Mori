@@ -171,8 +171,6 @@ downloadBtn.addEventListener("click", async () => {
 
     if (!(await enforceNetworkGuards())) return;
 
-    const preferServer = localStorage.getItem("mori_prefer_server") || "auto";
-
     if (batchModalOverlay && batchProgressList) {
       batchProgressList.innerHTML = "";
       const retryFailedBtn = document.getElementById("batchRetryFailedBtn");
@@ -239,7 +237,7 @@ downloadBtn.addEventListener("click", async () => {
           statusEl.textContent = t("status-analyzing");
         }
 
-        const data = await analyzeUrlSilent(bUrl, preferServer);
+        const data = await analyzeUrlSilent(bUrl);
         completedCount++;
         if (batchModalCounter) {
           batchModalCounter.textContent = `${Math.min(completedCount, batchUrls.length)} / ${batchUrls.length}`;
