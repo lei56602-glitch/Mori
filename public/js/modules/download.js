@@ -816,7 +816,7 @@ downloadBtn.addEventListener("click", async () => {
 
   try {
     let data;
-    const preferServer = localStorage.getItem("mori_prefer_server") || "ask";
+
     if (analyzeCancelled)
       throw Object.assign(new Error("cancelled"), { _isCancelled: true });
     if (
@@ -838,9 +838,9 @@ downloadBtn.addEventListener("click", async () => {
       url.includes("youtube.com") ||
       url.includes("youtu.be")
     ) {
-      const playlistMatch = url.match(/[?&]list=([^"&?\\/\\s]+)/i);
+      const playlistMatch = url.match(/[?&]list=([^"&?\/\s]+)/i);
       const videoMatch = url.match(
-        /(?:youtube\\.com\\/(?:[^\\/]+\\/.+\\/|(?:v|e(?:mbed)?|shorts|live)\\/|.*[?&]v=)|youtu\\.be\\/)([^"&?\\/\\s]{11})/i,
+        /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i,
       );
       const isPlaylist =
         !!playlistMatch?.[1] && (!videoMatch?.[1] || url.includes("/playlist"));
@@ -857,7 +857,7 @@ downloadBtn.addEventListener("click", async () => {
       }
     } else if (
       url.includes("twitter.com") ||
-      /(?:^|[/.])x\\.com(?:[/?#:]|$)/i.test(url) ||
+      /(?:^|[/.])x\.com(?:[/?#:]|$)/i.test(url) ||
       url.includes("fixupx.com") ||
       url.includes("fxtwitter.com") ||
       url.includes("vxtwitter.com")
