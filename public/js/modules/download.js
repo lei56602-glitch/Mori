@@ -117,12 +117,28 @@ async function enforceNetworkGuards() {
   return true;
 }
 
+function shouldRetryWithBackup(result) {
+  const status = Number(result?.statusCode || 0);
+  if ([401, 403, 408, 425, 429].includes(status) || status >= 500) return true;
+
+  const message = String(result?.message || "").toLowerCase();
+  if (
+    /invalid (url|link)|not supported|private|unavailable|deleted|not found|no (video|media|download|playable)|must be a valid|login required|age restricted/.test(message)
+  ) {
+    return false;
+  }
+
+  return /network|timeout|timed out|connection|fetch failed|request failed|blocked|rate.?limit|server error|html error page|invalid response format|temporarily unavailable/.test(message);
+}
+
 async function scrapeWithServerFallback(setSource, scrape, url, primary, backup) {
   let firstResult = null;
   try {
     await setSource(primary);
     firstResult = await scrape(url);
-    if (firstResult?.status) return firstResult;
+    if (firstResult?.status || !shouldRetryWithBackup(firstResult)) {
+      return firstResult;
+    }
   } catch (error) {
     firstResult = { status: false, message: error?.message || "Primary server failed." };
   }
