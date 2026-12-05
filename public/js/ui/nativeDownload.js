@@ -457,8 +457,7 @@ export async function startNativeDownload(
       normalizePathInput(targetFolder) ||
       (isAudio ? defaultMusicFolder : defaultVideoFolder);
 
-    // Android Scoped Storage fallback:
-    // If All Files Access is not granted, automatically save into Download/Mori default
+    // Keep the familiar relative folder structure inside the app-private DATA directory on Android.
     if (isAndroid && !hasAllFiles) {
       if (!targetFolder.toLowerCase().startsWith("download")) {
         targetFolder = isAudio ? "Download/Mori/Music" : "Download/Mori";
