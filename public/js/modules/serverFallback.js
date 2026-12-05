@@ -1,0 +1,54 @@
+// Shared retry policy for scraper endpoints. Content errors must not trigger server failover.
+export function isRetryableScrapeFailure(resultOrError) {
+  const status = Number(
+    resultOrError?.statusCode ??
+    resultOrError?.httpStatus ??
+    resultOrError?.response?.status ??
+    resultOrError?.status ??
+    0
+  );
+  if ([408, 425, 429].includes(status) || status >= 500) return true;
+  if (status === 401 || status === 403) return false;
+
+  const message = String(
+    resultOrError?.message || resultOrError?.error || resultOrError || ""
+  ).toLowerCase();
+
+  if (/invalid (url|link)|not supported|private|deleted|not found|no (video|media|download|playable)|must be a valid|login required|age restricted|requires? (an? )?login/.test(message)) {
+    return false;
+  }
+
+  return /network|timeout|timed out|aborterror|connection (?:reset|refused|lost|closed)|fetch failed|failed to fetch|request failed|server error|bad gateway|gateway timeout|service unavailable|temporarily unavailable|econnreset|econnrefused|enotfound|socket hang up/.test(message);
+}
+
+export async function scrapeWithServerFallback(setSource, scrape, url, primary, backup) {
+  let firstResult;
+  try {
+    await setSource(primary);
+    firstResult = await scrape(url);
+  } catch (error) {
+    firstResult = {
+      status: false,
+      statusCode: error?.statusCode || error?.status,
+      message: error?.message || "Primary scraper failed."
+    };
+    if (!isRetryableScrapeFailure(error)) return firstResult;
+  }
+
+  if (firstResult?.status) return firstResult;
+  if (!isRetryableScrapeFailure(firstResult)) {
+    return firstResult || { status: false, message: "Scraper returned no result." };
+  }
+
+  try {
+    await setSource(backup);
+    const backupResult = await scrape(url);
+    return backupResult || firstResult || { status: false, message: "All scraper servers failed." };
+  } catch (error) {
+    return {
+      status: false,
+      statusCode: error?.statusCode || error?.status,
+      message: error?.message || firstResult?.message || "All scraper servers failed."
+    };
+  }
+}
