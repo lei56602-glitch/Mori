@@ -154,7 +154,10 @@ export async function analyzeUrlSilent(url) {
       url.includes("t.co/") ||
       /(?:^|[/.])x\.com(?:[/?#:]|$)/i.test(url) ||
       url.includes("fxtwitter.com") ||
-      url.includes("vxtwitter.com")
+      url.includes("fixupx.com") ||
+      url.includes("vxtwitter.com") ||
+      url.includes("nitter.net") ||
+      url.includes("nitter.com")
     ) {
       data = await scrapeWithServerFallback(setTwitterSource, scrapeTwitter, url, "tvd", "savetwt");
     } else if (url.includes("spotify.com")) {
