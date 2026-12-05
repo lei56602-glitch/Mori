@@ -20,7 +20,7 @@ export function isRetryableScrapeFailure(resultOrError) {
     return /forbidden|access denied|blocked|cloudflare|captcha|temporarily/.test(message);
   }
 
-  return /network|timeout|timed out|aborterror|connection (?:reset|refused|lost|closed)|fetch failed|failed to fetch|request failed|server error|bad gateway|gateway timeout|service unavailable|temporarily unavailable|econnreset|econnrefused|enotfound|socket hang up/.test(message);
+  return /network|timeout|timed out|aborterror|connection (?:reset|refused|lost|closed)|fetch failed|failed to fetch|request failed|server error|bad gateway|gateway timeout|service unavailable|temporarily unavailable|rate.?limit|blocked|html error page|invalid response format|econnreset|econnrefused|enotfound|socket hang up/.test(message);
 }
 
 export async function scrapeWithServerFallback(setSource, scrape, url, primary, backup) {
