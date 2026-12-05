@@ -634,6 +634,39 @@ function updateInlineDownloadProgress(button, progress) {
   if (statusEl) statusEl.textContent = progress?.statusText || progress?.badgeText || "Downloading...";
 }
 
+const activeInlineDownloadButtons = new Set();
+
+function observeInlineDownloadBadge(button) {
+  const badge = button?.querySelector(".dl-badge");
+  if (!badge || typeof MutationObserver === "undefined") return null;
+  const observer = new MutationObserver(() => {
+    const value = badge.textContent.trim();
+    const match = value.match(/(\\d+(?:\\.\\d+)?)%/);
+    if (match) {
+      updateInlineDownloadProgress(button, {
+        percent: Number(match[1]),
+        statusText: "Downloading...",
+      });
+    } else if (/saved|complete/i.test(value)) {
+      updateInlineDownloadProgress(button, {
+        percent: 100,
+        statusText: value,
+      });
+    }
+  });
+  observer.observe(badge, { childList: true, characterData: true, subtree: true });
+  return observer;
+}
+
+if (!window.__moriInlineProgressBridge) {
+  window.__moriInlineProgressBridge = true;
+  window.addEventListener("mori_download_bubble_progress", (event) => {
+    if (activeInlineDownloadButtons.size !== 1) return;
+    const [button] = activeInlineDownloadButtons;
+    updateInlineDownloadProgress(button, event.detail || {});
+  });
+}
+
 const inlineProgressMarkup = `
   <div class="dl-inline-progress hidden" style="width:100%;margin-top:8px;">
     <div class="dl-inline-progress-track" style="height:4px;border-radius:4px;overflow:hidden;background:var(--border-color,rgba(128,128,128,.25));">
@@ -1085,19 +1118,22 @@ export function renderResult(result, originalUrl) {
                   } else if (isMultiPhoto) {
                     trackTitle = `${baseTitle}_${cleanLabel || (i + 1)}`;
                   }
-                  dlResult = await startNativeDownload(
-                    item.url,
-                    item.type,
-                    trackTitle,
-                    targetBtn,
-                    result.sourceUrl || originalUrl,
-                    false, // don't reset cancel flag between tracks
-                    {
-                      headers: item.headers,
-                      inlineProgress: true,
-                      onProgress: (progress) => updateInlineDownloadProgress(targetBtn, progress),
-                    },
-                  );
+                  activeInlineDownloadButtons.add(targetBtn);
+                  const progressObserver = observeInlineDownloadBadge(targetBtn);
+                  try {
+                    dlResult = await startNativeDownload(
+                      item.url,
+                      item.type,
+                      trackTitle,
+                      targetBtn,
+                      result.sourceUrl || originalUrl,
+                      false, // don't reset cancel flag between tracks
+                      { headers: item.headers },
+                    );
+                  } finally {
+                    activeInlineDownloadButtons.delete(targetBtn);
+                    progressObserver?.disconnect();
+                  }
                 } catch (err) {
                   console.error("Download track error:", err);
                   dlResult = { success: false, error: err?.message };
@@ -1299,19 +1335,23 @@ export function renderResult(result, originalUrl) {
         } else if (isMultiPhoto && photoDownloads.includes(dl)) {
           itemTitle = `${result.title}_${photoDownloads.indexOf(dl) + 1}`;
         }
-        const res = await startNativeDownload(
-          dl.url,
-          dl.type,
-          itemTitle,
-          targetButton,
-          result.sourceUrl || originalUrl,
-          true,
-          {
-            headers: dl.headers,
-            inlineProgress: true,
-            onProgress: (progress) => updateInlineDownloadProgress(targetButton, progress),
-          },
-        );
+        activeInlineDownloadButtons.add(targetButton);
+        const progressObserver = observeInlineDownloadBadge(targetButton);
+        let res;
+        try {
+          res = await startNativeDownload(
+            dl.url,
+            dl.type,
+            itemTitle,
+            targetButton,
+            result.sourceUrl || originalUrl,
+            true,
+            { headers: dl.headers },
+          );
+        } finally {
+          activeInlineDownloadButtons.delete(targetButton);
+          progressObserver?.disconnect();
+        }
         if (res && res.success && failedIndices.includes(index)) {
           failedIndices = failedIndices.filter((idx) => idx !== index);
           if (allBtn) {
