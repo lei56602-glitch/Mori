@@ -528,6 +528,7 @@ public class ShareActivity extends AppCompatActivity {
 
                     // Explicitly set modified timestamp to NOW (today's date)
                     targetFile.setLastModified(System.currentTimeMillis());
+                    final File saved = targetFile;
 
                     // Intentionally do not scan app-private files into the shared media gallery.
 
