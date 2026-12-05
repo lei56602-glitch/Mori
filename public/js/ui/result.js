@@ -22,6 +22,7 @@ import {
 } from "../modules/core.js";
 import { startNativeDownload } from "./nativeDownload.js";
 import { downloadBubble } from "./downloadBubble.js";
+import { findInlineProgressTarget } from "./inlineProgressRouting.js";
 import { escapeHtml } from "../ui.js";
 import { saveToHistory } from "../modules/history.js";
 import { ensurePdfLib } from "../utils/pdfHelper.js";
@@ -682,9 +683,11 @@ function observeInlineDownloadBadge(button) {
 if (!window.__moriInlineProgressBridge) {
   window.__moriInlineProgressBridge = true;
   window.addEventListener("mori_download_bubble_progress", (event) => {
-    if (activeInlineDownloadButtons.size !== 1) return;
-    const [button] = activeInlineDownloadButtons;
-    updateInlineDownloadProgress(button, event.detail || {});
+    const button = findInlineProgressTarget(
+      activeInlineDownloadButtons,
+      event.detail || {},
+    );
+    if (button) updateInlineDownloadProgress(button, event.detail || {});
   });
 }
 
@@ -1139,6 +1142,12 @@ export function renderResult(result, originalUrl) {
                   } else if (isMultiPhoto) {
                     trackTitle = `${baseTitle}_${cleanLabel || (i + 1)}`;
                   }
+                  if (targetBtn) {
+                    targetBtn.dataset.moriProgressTitle = trackTitle || "Mori Media";
+                    targetBtn.dataset.moriProgressType = (item.type || "")
+                      .replace(/\\s*\\[(MP3|MP4|JPG|PNG|WEBP)\\]/gi, "")
+                      .trim();
+                  }
                   activeInlineDownloadButtons.add(targetBtn);
                   const progressObserver = observeInlineDownloadBadge(targetBtn);
                   try {
@@ -1356,6 +1365,10 @@ export function renderResult(result, originalUrl) {
         } else if (isMultiPhoto && photoDownloads.includes(dl)) {
           itemTitle = `${result.title}_${photoDownloads.indexOf(dl) + 1}`;
         }
+        targetButton.dataset.moriProgressTitle = itemTitle || "Mori Media";
+        targetButton.dataset.moriProgressType = (dl.type || "")
+          .replace(/\\s*\\[(MP3|MP4|JPG|PNG|WEBP)\\]/gi, "")
+          .trim();
         activeInlineDownloadButtons.add(targetButton);
         const progressObserver = observeInlineDownloadBadge(targetButton);
         let res;

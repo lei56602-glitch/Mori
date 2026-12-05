@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { findInlineProgressTarget } from "../public/js/ui/inlineProgressRouting.js";
 
 function formatBytes(bytes) {
   if (!bytes || bytes <= 0) return "0 B";
@@ -56,4 +57,35 @@ const at500MB = calculateProgress(500 * 1024 * 1024, 0);
 assert.ok(at500MB.pct <= 94, "Must stay <= 94% until finalized to disk");
 assert.equal(at500MB.badgeText, "500 MB");
 
-console.log("All progress calculation tests passed!");
+const firstButton = {
+  dataset: { moriProgressTitle: "Video A", moriProgressType: "MP4 - 1080p" },
+};
+const secondButton = {
+  dataset: { moriProgressTitle: "Video A", moriProgressType: "MP4 - 720p" },
+};
+const activeRows = new Set([firstButton, secondButton]);
+assert.equal(
+  findInlineProgressTarget(activeRows, {
+    title: "Video A",
+    type: "MP4 - 720p",
+  }),
+  secondButton,
+);
+assert.equal(
+  findInlineProgressTarget(activeRows, {
+    title: "Video A",
+    type: "MP4 - 4K",
+  }),
+  null,
+  "Ambiguous or unmatched concurrent progress must not update the wrong quality row",
+);
+assert.equal(
+  findInlineProgressTarget(new Set([firstButton]), {
+    title: "Other title",
+    type: "Other type",
+  }),
+  firstButton,
+  "A single active download can safely receive its own progress events",
+);
+
+console.log("All progress calculation and routing tests passed!");
