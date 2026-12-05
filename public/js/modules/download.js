@@ -7,6 +7,7 @@ import {
   cleanUrl,
   parseShareText,
   normalizeLooseUrl,
+  firstHttpUrl,
   handleScrapeError,
   checkWifiOnlyGuard,
   getNetworkStatus,
@@ -776,7 +777,7 @@ downloadBtn.addEventListener("click", async () => {
     showToast("No usable link was selected. Paste one platform link and try again.");
     return;
   }
-  const firstInputUrl = normalizeLooseUrl(rawUrl);
+  const firstInputUrl = firstHttpUrl(rawUrl);
   const shareMatchesSelected = share && cleanUrl(firstInputUrl) === cleanUrl(selectedUrl);
   const normalized = shareMatchesSelected ? share.url : selectedUrl;
   const url = normalized;
