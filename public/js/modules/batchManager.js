@@ -85,7 +85,7 @@ export function extractBatchUrls(rawText) {
  * @param {string} preferServer - "server1", "server2", or "auto"
  * @returns {Promise<Object>} Scraper result
  */
-export async function analyzeUrlSilent(url, preferServer = "auto") {
+export async function analyzeUrlSilent(url) {
   // Check if URL is a Playlist or Album link -> Skip in Batch Mode
   const isPlaylistOrAlbumUrl = (() => {
     if (url.includes("youtube.com") || url.includes("youtu.be")) {
