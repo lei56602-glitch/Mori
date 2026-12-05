@@ -776,7 +776,8 @@ downloadBtn.addEventListener("click", async () => {
     showToast("No usable link was selected. Paste one platform link and try again.");
     return;
   }
-  const shareMatchesSelected = share && cleanUrl(share.url) === cleanUrl(selectedUrl);
+  const firstInputUrl = normalizeLooseUrl(rawUrl);
+  const shareMatchesSelected = share && cleanUrl(firstInputUrl) === cleanUrl(selectedUrl);
   const normalized = shareMatchesSelected ? share.url : selectedUrl;
   const url = normalized;
   if (normalized !== rawUrl) {
