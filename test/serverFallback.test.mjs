@@ -8,6 +8,7 @@ assert.equal(isRetryableScrapeFailure({ status: false, message: "Invalid URL" })
 assert.equal(isRetryableScrapeFailure({ status: false, statusCode: 404, message: "Not found" }), false);
 assert.equal(isRetryableScrapeFailure({ status: false, statusCode: 503, message: "Service unavailable" }), true);
 assert.equal(isRetryableScrapeFailure({ status: false, message: "Network timeout" }), true);
+assert.equal(isRetryableScrapeFailure({ status: false, message: "Rate limit reached" }), true);
 assert.equal(isRetryableScrapeFailure({ status: false, statusCode: 403, message: "Private video" }), false);
 assert.equal(isRetryableScrapeFailure({ status: false, statusCode: 403, message: "Access denied by endpoint" }), true);
 
