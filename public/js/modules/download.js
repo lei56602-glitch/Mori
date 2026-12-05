@@ -866,13 +866,9 @@ downloadBtn.addEventListener("click", async () => {
         !isPlaylist && videoMatch?.[1]
           ? `https://www.youtube.com/watch?v=${videoMatch[1]}`
           : url;
-      if (isPlaylist) {
-        data = await scrapeYouTube(targetYouTubeUrl);
-      } else {
-        data = await scrapeWithServerFallback(
-          setYouTubeSource, scrapeYouTube, targetYouTubeUrl, "gg", "mobi"
-        );
-      }
+      data = await scrapeWithServerFallback(
+        setYouTubeSource, scrapeYouTube, targetYouTubeUrl, "gg", "mobi"
+      );
     } else if (
       url.includes("twitter.com") ||
       /(?:^|[/.])x\.com(?:[/?#:]|$)/i.test(url) ||
