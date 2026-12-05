@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - originos-private-space
-      - mori-unified-download-work
   workflow_dispatch:
 
 permissions:

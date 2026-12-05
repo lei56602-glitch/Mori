@@ -11,13 +11,13 @@ export function isRetryableScrapeFailure(resultOrError) {
     resultOrError?.message || resultOrError?.error || resultOrError || ""
   ).toLowerCase();
 
+  // Explicit transport/server statuses take precedence over ambiguous response text.
+  if ([408, 425, 429].includes(status) || status >= 500) return true;
   // Definitive client/content failures must not trigger endpoint failover.
   if ([400, 401, 404, 410, 422].includes(status)) return false;
   if (/invalid url|invalid link format|invalid link syntax|not supported|private|deleted|not found|no (video|media|download|playable)|must be a valid|login required|age restricted|requires? (an? )?login/.test(message)) {
     return false;
   }
-  if ([408, 425, 429].includes(status) || status >= 500) return true;
-  if (status === 401) return false;
   if (status === 403) {
     return /forbidden|access denied|blocked|cloudflare|captcha|temporarily/.test(message);
   }
