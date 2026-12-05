@@ -457,7 +457,8 @@ export async function startNativeDownload(
       normalizePathInput(targetFolder) ||
       (isAudio ? defaultMusicFolder : defaultVideoFolder);
 
-    // Keep the familiar relative folder structure inside the app-private DATA directory on Android.
+    // Android Scoped Storage fallback:
+    // If All Files Access is not granted, automatically save into Download/Mori default
     if (isAndroid && !hasAllFiles) {
       if (!targetFolder.toLowerCase().startsWith("download")) {
         targetFolder = isAudio ? "Download/Mori/Music" : "Download/Mori";
@@ -472,9 +473,7 @@ export async function startNativeDownload(
       fullPath = `${fullPath}/${platformFolder}`;
     }
 
-    // Privacy build: keep Android downloads inside this app installation's private data area.
-    // Android assigns a separate app data directory to each user/profile, unlike shared public storage.
-    const directoriesToTry = isAndroid ? ["DATA"] : ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
+    const directoriesToTry = ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
 
     if (Filesystem) {
       for (const dir of directoriesToTry) {
