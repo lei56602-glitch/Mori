@@ -90,7 +90,7 @@ assert.equal(
 assert.equal(
   findInlineProgressTarget(new Set([firstButton]), {
     title: "Video A",
-    type: "MP4 [MP4]",
+    type: "MP4 - 1080p [MP4]",
   }),
   firstButton,
   "Progress type normalization must match the native download event",

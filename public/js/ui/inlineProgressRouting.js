@@ -4,7 +4,7 @@
  */
 function normalizeProgressType(value) {
   return String(value || "")
-    .replace(/\\s*\\[(MP3|MP4|JPG|PNG|WEBP)\\]/gi, "")
+    .replace(/\s*\[(MP3|MP4|JPG|PNG|WEBP)\]/gi, "")
     .trim();
 }
 
