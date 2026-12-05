@@ -293,22 +293,8 @@ export async function startNativeDownload(
       }
     }
 
-    try {
-      if (typeof meta?.onProgress === "function") {
-        meta.onProgress({
-          percent: currentProgressVal,
-          statusText: statusText || "",
-          badgeText,
-        });
-      }
-    } catch (progressError) {
-      console.warn("Inline download progress callback failed:", progressError);
-    }
-
-    if (hideProgress && !meta?.inlineProgress) return;
-    if (progressBar && !meta?.inlineProgress) {
-      progressBar.style.width = `${currentProgressVal}%`;
-    }
+    if (hideProgress) return;
+    if (progressBar) progressBar.style.width = `${currentProgressVal}%`;
     downloadBubble.updateProgress(
       dlId,
       currentProgressVal,
@@ -331,7 +317,7 @@ export async function startNativeDownload(
 
   try {
     if (btn) btn.disabled = true;
-    if (progressContainer && !meta?.inlineProgress) progressContainer.classList.remove("hidden");
+    if (progressContainer) progressContainer.classList.remove("hidden");
     updateProgress(0, "Downloading...");
 
     // Acquire Wake Lock & Start Native Foreground Service
@@ -657,7 +643,7 @@ export async function startNativeDownload(
         btn.innerHTML = originalContent;
       }
     }
-    if (!window._moriPlaylistDownloading && progressContainer && !meta?.inlineProgress) {
+    if (!window._moriPlaylistDownloading && progressContainer) {
       progressContainer.classList.add("hidden");
     }
 
