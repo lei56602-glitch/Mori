@@ -123,7 +123,7 @@ function shouldRetryWithBackup(result) {
 
   const message = String(result?.message || "").toLowerCase();
   if (
-    /invalid (url|link)|not supported|private|unavailable|deleted|not found|no (video|media|download|playable)|must be a valid|login required|age restricted/.test(message)
+    /invalid (url|link)|not supported|private|deleted|not found|no (video|media|download|playable)|must be a valid|login required|age restricted/.test(message)
   ) {
     return false;
   }
