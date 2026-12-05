@@ -4,7 +4,7 @@ import { parseShareText } from "../public/js/utils/shareLink.js";
 const caption = [
   "TikTok 视频：https://www.tiktok.com/@creator/video/1234567890123456789",
   "夸克网盘：https://pan.quark.cn/s/AbC123 提取码：x7k9",
-].join("\\n");
+].join("\n");
 
 assert.equal(
   parseShareText(caption, "https://www.tiktok.com/@creator/video/1234567890123456789"),

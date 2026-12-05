@@ -63,7 +63,7 @@ function selectedHttpUrl(text, preferredUrl) {
   } catch {
     return "";
   }
-  for (const match of text.matchAll(/https?:\\/\\/[^\\s]+/gi)) {
+  for (const match of text.matchAll(/https?:\/\/[^\s]+/gi)) {
     const candidate = match[0].replace(TRAILING_PUNCT, "");
     try {
       if (new URL(candidate).href === target) return candidate;

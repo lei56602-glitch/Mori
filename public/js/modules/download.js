@@ -7,7 +7,6 @@ import {
   cleanUrl,
   parseShareText,
   normalizeLooseUrl,
-  firstHttpUrl,
   handleScrapeError,
   checkWifiOnlyGuard,
   getNetworkStatus,
