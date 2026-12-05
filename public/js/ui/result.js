@@ -1145,7 +1145,7 @@ export function renderResult(result, originalUrl) {
                   if (targetBtn) {
                     targetBtn.dataset.moriProgressTitle = trackTitle || "Mori Media";
                     targetBtn.dataset.moriProgressType = (item.type || "")
-                      .replace(/\\s*\\[(MP3|MP4|JPG|PNG|WEBP)\\]/gi, "")
+                      .replace(/\s*\[(MP3|MP4|JPG|PNG|WEBP)\]/gi, "")
                       .trim();
                   }
                   activeInlineDownloadButtons.add(targetBtn);
@@ -1367,7 +1367,7 @@ export function renderResult(result, originalUrl) {
         }
         targetButton.dataset.moriProgressTitle = itemTitle || "Mori Media";
         targetButton.dataset.moriProgressType = (dl.type || "")
-          .replace(/\\s*\\[(MP3|MP4|JPG|PNG|WEBP)\\]/gi, "")
+          .replace(/\s*\[(MP3|MP4|JPG|PNG|WEBP)\]/gi, "")
           .trim();
         activeInlineDownloadButtons.add(targetButton);
         const progressObserver = observeInlineDownloadBadge(targetButton);
