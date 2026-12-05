@@ -665,6 +665,7 @@ public class ShareActivity extends AppCompatActivity {
                         Log.e(TAG, "Native update pending history error: " + e.getMessage());
                     }
 
+                    */
                     mainHandler.post(() -> {
                         showDownloadCompleteNotification(title);
                         if (webView != null) {
