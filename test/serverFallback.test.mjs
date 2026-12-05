@@ -19,6 +19,7 @@ assert.equal(
 assert.equal(isRetryableScrapeFailure({ status: false, message: "Invalid link" }), false);
 assert.equal(isRetryableScrapeFailure({ status: false, statusCode: 400, message: "Bad request" }), false);
 assert.equal(isRetryableScrapeFailure({ status: false, statusCode: 410, message: "Gone" }), false);
+assert.equal(isRetryableScrapeFailure({ status: false, statusCode: 429, message: "Invalid URL" }), true);
 
 assert.equal(isRetryableScrapeFailure({ status: false, message: "Rate limit reached" }), true);
 assert.equal(isRetryableScrapeFailure({ status: false, statusCode: 403, message: "Private video" }), false);

@@ -163,7 +163,7 @@ export async function analyzeUrlSilent(url) {
       data = await scrapePinterest(url);
     } else if (url.includes("music.apple.com")) {
       data = await scrapeAppleMusic(url);
-    } else if (url.includes("facebook.com") || url.includes("fb.watch")) {
+    } else if (url.includes("facebook.com") || url.includes("fb.com") || url.includes("fb.watch")) {
       data = await scrapeFacebook(url);
     } else if (
       url.includes("xiaohongshu.com") ||
