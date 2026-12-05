@@ -120,9 +120,9 @@ async function enforceNetworkGuards() {
 
 async function chooseInputUrl(rawText) {
   const candidates = [];
-  const urlRegex = /https?:\\/\\/[^\\s<>"']+/gi;
+  const urlRegex = /https?:\/\/[^\s<>"']+/gi;
   for (const match of rawText.matchAll(urlRegex)) {
-    let candidate = match[0].replace(/[。，,；;）】、！？…」』)\\]}>]+$/u, "");
+    let candidate = match[0].replace(/[。，,；;）】、！？…」』)\]}>]+$/u, "");
     try {
       const parsed = new URL(candidate);
       if (!/^https?:$/.test(parsed.protocol)) continue;
@@ -144,7 +144,7 @@ async function chooseInputUrl(rawText) {
     const accepted = await new Promise((resolve) => {
       showConfirm(
         "Multiple links found",
-        `Use link ${index + 1} of ${candidates.length}?\\n${candidate}`,
+        `Use link ${index + 1} of ${candidates.length}?\n${candidate}`,
         () => resolve(true),
         () => resolve(false),
       );
