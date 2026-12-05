@@ -68,7 +68,8 @@ export async function handlePostDownload({
 
   const shouldSaveToPhotos =
     localStorage.getItem("mori_save_to_photos") !== "false";
-  if (shouldSaveToPhotos) {
+  // DATA is app-private storage; do not publish these files to the shared media index.
+  if (shouldSaveToPhotos && successfulDir !== "DATA") {
     if (window.MoriMainBridge?.saveToCameraRoll) {
       try {
         window.MoriMainBridge.saveToCameraRoll(savedUri || savedFile.path);
