@@ -1292,6 +1292,7 @@ export function renderResult(result, originalUrl) {
       }
 
       btn.addEventListener("click", async (e) => {
+        const targetButton = e.currentTarget;
         let itemTitle = result.title;
         if (isTrackItem) {
           itemTitle = cleanType.replace(/^\d+\.\s+/, "");
@@ -1302,13 +1303,13 @@ export function renderResult(result, originalUrl) {
           dl.url,
           dl.type,
           itemTitle,
-          e.currentTarget,
+          targetButton,
           result.sourceUrl || originalUrl,
           true,
           {
             headers: dl.headers,
             inlineProgress: true,
-            onProgress: (progress) => updateInlineDownloadProgress(e.currentTarget, progress),
+            onProgress: (progress) => updateInlineDownloadProgress(targetButton, progress),
           },
         );
         if (res && res.success && failedIndices.includes(index)) {
